@@ -1657,7 +1657,9 @@ TMap<uint8, FPinRecord> UFlowNode::GetWireRecords() const
 	}
 	return Result;
 }
+#endif
 
+#if !UE_BUILD_SHIPPING
 TArray<FPinRecord> UFlowNode::GetPinRecords(const FName& PinName, const EEdGraphPinDirection PinDirection, int32& OutTotalPinRecords) const
 {
 	switch (PinDirection)
