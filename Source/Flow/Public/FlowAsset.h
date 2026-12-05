@@ -402,7 +402,7 @@ protected:
 	UPROPERTY()
 	TArray<TObjectPtr<UFlowNode>> ActiveNodes;
 
-	/* All nodes active in the past, done their work. */
+	/* Nodes activated at least once, including those still active. */
 	UPROPERTY()
 	TArray<TObjectPtr<UFlowNode>> RecordedNodes;
 
@@ -497,7 +497,7 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Flow")
 	const TArray<UFlowNode*>& GetActiveNodes() const { return ActiveNodes; }
 
-	/* Returns nodes active in the past, done their work. */
+	/* Returns nodes activated at least once, including those still active. */
 	UFUNCTION(BlueprintPure, Category = "Flow")
 	const TArray<UFlowNode*>& GetRecordedNodes() const { return RecordedNodes; }
 
