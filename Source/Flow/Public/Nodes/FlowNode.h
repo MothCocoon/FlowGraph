@@ -368,7 +368,11 @@ private:
 
 public:
 	void SetActivationState(const EFlowNodeState NewActivationState);
+
+	UFUNCTION(BlueprintPure, Category = "FlowNode")
 	EFlowNodeState GetActivationState() const { return ActivationState; }
+
+	UFUNCTION(BlueprintPure, Category = "FlowNode")
 	bool HasFinished() const { return EFlowNodeState_Classifiers::IsFinishedState(ActivationState); }
 
 protected:
