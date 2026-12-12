@@ -11,6 +11,10 @@
 
 - title: Runtime
   docs:
+    - title: AddOns
+      url: /Runtime/AddOns
+    - title: Data Pins
+      url: /Runtime/DataPins
     - title: Generic Gameplay Tag Events
       url: /Runtime/GenericGameplayTagEvents
     - title: Save Game Support
