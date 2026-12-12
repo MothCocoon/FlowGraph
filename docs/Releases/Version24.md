@@ -1,12 +1,21 @@
 ---
-title: Flow 2.4 (work in progress)
+title: Flow 2.4
 ---
 
-This is the upcoming release. This page is updated regularly after changes are pushed to the repository.
+December 12, 2026.
 
 This release includes pull requests from the community: AMBXJianPing (Fong Jian Ping), Bargestt (Vasilii Bulgakov), CyaDaPaKnat, DAE-FriesB (Fries Boury), dskliarov-gsc, dyanikoglu (Doğa Can Yanıkoğlu), fcarreiro (Facundo), fede-Raider (Federico Ciardi), LindyHopperGT (Riot Games), Maksym Kapelianovych, northstarswap, omarchuk-gsc.
 
 This is the first release for UE 5.9.
+
+* [Flow 5.9](https://github.com/MothCocoon/FlowGraph/releases/tag/v2.4-5.9)
+* [Flow 5.8](https://github.com/MothCocoon/FlowGraph/releases/tag/v2.4-5.8)
+* [Flow 5.7](https://github.com/MothCocoon/FlowGraph/releases/tag/v2.4-5.7)
+
+Flow Game (sample project)
+* [Flow Game 5.9](https://github.com/MothCocoon/FlowGame/releases/tag/v2.4-5.9)
+* [Flow Game 5.8](https://github.com/MothCocoon/FlowGame/releases/tag/v2.4-5.8)
+* [Flow Game 5.7](https://github.com/MothCocoon/FlowGame/releases/tag/v2.4-5.7)
 
 ## Update Notes
 ### Critical warning for Data Pins users
