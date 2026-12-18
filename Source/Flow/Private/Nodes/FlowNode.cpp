@@ -17,6 +17,7 @@
 
 #include "Components/ActorComponent.h"
 #include "Engine/BlueprintGeneratedClass.h"
+#include "Engine/World.h"
 #include "GameFramework/Actor.h"
 #include "Misc/App.h"
 #include "Serialization/MemoryReader.h"
@@ -1327,9 +1328,40 @@ void UFlowNode::TriggerInput(const FName& PinName, const EFlowPinActivationType 
 	}
 }
 
+bool UFlowNode::SetSignalMode(EFlowSignalMode NewSignalMode)
+{
+	UFlowAsset* FlowAsset = GetFlowAsset();
+	if (!IsValid(FlowAsset) || !IsValid(FlowAsset->GetTemplateAsset()))
+	{
+		LogWarning(TEXT("SetSignalMode can only be used on runtime flow instances."));
+		return false;
+	}
+
+	UWorld* World = GetWorld();
+	if (!IsValid(World) || !World->IsGameWorld())
+	{
+		LogWarning(TEXT("SetSignalMode can only be used at runtime."));
+		return false;
+	}
+
+	if (SignalMode == NewSignalMode)
+	{
+		return false;
+	}
+
+	if (!AllowedSignalModes.Contains(NewSignalMode))
+	{
+		LogWarning(FString::Printf(TEXT("SetSignalMode: %s does not allow signal mode %d."), *GetClass()->GetName(), static_cast<int32>(NewSignalMode)));
+		return false;
+	}
+
+	SignalMode = NewSignalMode;
+	return true;
+}
+
 void UFlowNode::Deactivate()
 {
-	if (SignalMode == EFlowSignalMode::PassThrough)
+	if (SignalMode == EFlowSignalMode::PassThrough && ActivationState == EFlowNodeState::NeverActivated)
 	{
 		// there is nothing to deactivate, node was never active
 		return;
