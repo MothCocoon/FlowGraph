@@ -18,6 +18,7 @@
 
 #include "StructUtils/InstancedStruct.h"
 #include "Templates/SharedPointer.h"
+#include "UObject/CoreNetTypes.h"
 #include "UObject/ObjectKey.h"
 
 #include "FlowAsset.generated.h"
@@ -518,8 +519,16 @@ protected:
 	UPROPERTY(EditAnywhere, Category = "Networking")
 	bool bReplicateInstances = true;
 
+	/* Controls which connections receive replicated instances of this asset.
+	 * SubGraph instances set to COND_None inherit the effective condition of their parent instance. */
+	UPROPERTY(EditAnywhere, Category = "Networking", meta = (EditCondition = "bReplicateInstances"))
+	TEnumAsByte<ELifetimeCondition> ReplicationCondition = COND_None;
+
 	/* True on the server, if this instance is registered as a replicated subobject of its Owner. */
 	bool bReplicatedToClients = false;
+
+	/* Effective condition used when registering this instance with its Owner, inherited by SubGraphs set to COND_None. */
+	ELifetimeCondition ReplicatedNetCondition = COND_None;
 
 	/* True on a client, after TemplateAsset of this instance arrived. */
 	bool bReplicaInitialized = false;
@@ -551,6 +560,10 @@ public:
 
 	/* Decides if this instance is replicated to clients as a subobject of its Owner. */
 	virtual bool ShouldReplicate() const;
+
+	/* Returns the replication condition used when registering this instance as a subobject of its Owner.
+	 * SubGraph instances set to COND_None inherit their parent's effective condition so clients without the parent don't receive orphan replicas. */
+	virtual ELifetimeCondition GetReplicationCondition() const;
 
 protected:
 	/* Registers this instance as a replicated subobject of its Owner.

@@ -24,6 +24,10 @@ struct FLOW_API FFlowNodeReplicatedState : public FFastArraySerializerItem
 	UPROPERTY()
 	TArray<uint8> CustomData;
 
+	/* Object references held separately so they replicate natively through NetGUID / Iris. */
+	UPROPERTY()
+	TArray<TWeakObjectPtr<UObject>> ReferencedObjects;
+
 	// FFastArraySerializerItem
 	void PostReplicatedAdd(const FFlowNodeReplicatedStateArray& Serializer) const;
 	void PostReplicatedChange(const FFlowNodeReplicatedStateArray& Serializer) const;
@@ -61,8 +65,8 @@ struct TStructOpsTypeTraits<FFlowNodeReplicatedStateArray> : public TStructOpsTy
 
 /**
  * Serialization of properties marked as UPROPERTY(Replicated) on a Flow Node and its AddOns.
- * Supports value types: numbers, enums, names, strings, texts, structs, gameplay tags.
- * Object references resolve by path, so assets and actors placed on the map work, actors spawned at runtime don't.
+ * Supports value types (numbers, enums, names, strings, texts, structs, gameplay tags), soft references,
+ * and object references replicated natively through NetGUID / Iris (assets, map actors, runtime-spawned replicated actors and subobjects).
  */
 namespace FlowNodeReplication
 {
@@ -71,9 +75,9 @@ namespace FlowNodeReplication
 	FLOW_API bool HasReplicatedProperties(const UFlowNodeBase& Node);
 
 	FLOW_API void SerializeReplicatedProperties(UFlowNodeBase& Node, FArchive& Ar);
-	FLOW_API void WriteReplicatedProperties(UFlowNodeBase& Node, TArray<uint8>& OutData);
+	FLOW_API void WriteReplicatedProperties(UFlowNodeBase& Node, TArray<uint8>& OutData, TArray<TWeakObjectPtr<UObject>>& OutReferencedObjects);
 
 	/* Reads properties of the node and its AddOns.
 	 * Then calls RepNotify functions of properties marked as UPROPERTY(ReplicatedUsing), which value changed. */
-	FLOW_API void ReadReplicatedProperties(UFlowNodeBase& Node, const TArray<uint8>& Data);
+	FLOW_API void ReadReplicatedProperties(UFlowNodeBase& Node, const TArray<uint8>& Data, const TArray<TWeakObjectPtr<UObject>>& ReferencedObjects);
 }
