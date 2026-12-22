@@ -103,6 +103,16 @@ protected:
 public:
 	EFlowSignalMode GetSignalMode() const { return SignalMode; }
 
+	/**
+	 * Changes the node's signal mode at runtime.
+	 *
+	 * Only works on a runtime flow instance (not the asset template) and only in a game world.
+	 * The change affects future input activations; it does not interrupt a node that is already active.
+	 * Returns false if the mode is unchanged, not allowed by AllowedSignalModes, or the node is not a runtime instance.
+	 */
+	UFUNCTION(BlueprintCallable, Category = "FlowNode")
+	bool SetSignalMode(EFlowSignalMode NewSignalMode);
+
 //////////////////////////////////////////////////////////////////////////
 // All created pins (default, class-specific and added by user)
 
