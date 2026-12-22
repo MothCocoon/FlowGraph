@@ -1590,7 +1590,22 @@ void UFlowAsset::PreDestroyFromReplication()
 
 bool UFlowAsset::ShouldReplicate() const
 {
-	return GetDefault<UFlowSettings>()->bReplicateFlowInstances && bReplicateInstances;
+	return GetDefault<UFlowSettings>()->bReplicateFlowInstances && bReplicateInstances && GetReplicationCondition() != COND_Never;
+}
+
+ELifetimeCondition UFlowAsset::GetReplicationCondition() const
+{
+	if (ReplicationCondition != COND_None)
+	{
+		return ReplicationCondition;
+	}
+
+	if (const UFlowAsset* ParentInstance = GetParentInstance())
+	{
+		return ParentInstance->ReplicatedNetCondition;
+	}
+
+	return COND_None;
 }
 
 void UFlowAsset::StartReplication()
@@ -1603,6 +1618,7 @@ void UFlowAsset::StartReplication()
 
 	if (ShouldReplicate() && !bReplicatedToClients && bParentReplicates)
 	{
+		const ELifetimeCondition Condition = GetReplicationCondition();
 		UObject* OwnerObject = Owner.Get();
 		if (AActor* OwnerActor = Cast<AActor>(OwnerObject))
 		{
@@ -1610,8 +1626,9 @@ void UFlowAsset::StartReplication()
 			{
 				if (OwnerActor->IsUsingRegisteredSubObjectList())
 				{
-					OwnerActor->AddReplicatedSubObject(this);
+					OwnerActor->AddReplicatedSubObject(this, Condition);
 					bReplicatedToClients = true;
+					ReplicatedNetCondition = Condition;
 				}
 				else
 				{
@@ -1625,8 +1642,9 @@ void UFlowAsset::StartReplication()
 			{
 				if (OwnerComponent->IsUsingRegisteredSubObjectList())
 				{
-					OwnerComponent->AddReplicatedSubObject(this);
+					OwnerComponent->AddReplicatedSubObject(this, Condition);
 					bReplicatedToClients = true;
+					ReplicatedNetCondition = Condition;
 				}
 				else
 				{
@@ -1676,6 +1694,7 @@ void UFlowAsset::StopReplication()
 		}
 
 		bReplicatedToClients = false;
+		ReplicatedNetCondition = COND_None;
 	}
 }
 
@@ -1771,7 +1790,7 @@ void UFlowAsset::WriteReplicatedNodeState(UFlowNode& Node)
 			Item->NodeGuid = NodeGuid;
 		}
 
-		FlowNodeReplication::WriteReplicatedProperties(Node, Item->CustomData);
+		FlowNodeReplication::WriteReplicatedProperties(Node, Item->CustomData, Item->ReferencedObjects);
 
 		// Legacy replication and Iris both limit the number of replicated array elements to uint16
 		if (Item->CustomData.Num() > MAX_uint16)
@@ -1793,7 +1812,7 @@ void UFlowAsset::ApplyReplicatedNodeState(const FFlowNodeReplicatedState& Item)
 	{
 		if (UFlowNode* Node = GetOrCreateReplicaNode(Item.NodeGuid))
 		{
-			FlowNodeReplication::ReadReplicatedProperties(*Node, Item.CustomData);
+			FlowNodeReplication::ReadReplicatedProperties(*Node, Item.CustomData, Item.ReferencedObjects);
 		}
 	}
 }
